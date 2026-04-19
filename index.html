@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>CardioAI Pro KR</title>
+<style>
+body{
+  font-family:Arial;
+  background:#1a0f14;
+  color:#fff;
+  display:flex;
+  height:100vh;
+  margin:0;
+}
+.left,.center,.right{padding:15px}
+.left{width:25%;background:#2a141c}
+.center{width:50%;text-align:center}
+.right{width:25%;background:#2a141c}
+input,button{margin:5px 0;padding:6px}
+textarea{width:100%;height:180px;background:#140a0f;color:#fff}
+img{max-width:80%;margin-top:10px;border-radius:10px}
+h3{color:#ff4d6d}
+button{background:#ff4d6d;color:white;border:none;border-radius:5px}
+</style>
+</head>
+<body>
+
+<div class="left">
+<h3>📊 생체 데이터 입력</h3>
+심박수(bpm): <input id="hr"><br>
+혈압(mmHg): <input id="bp" placeholder="120/80"><br>
+산소포화도(%): <input id="spo2"><br>
+맥박(bpm): <input id="pulse"><br>
+<button onclick="analyze()">분석 시작</button>
+</div>
+
+<div class="center">
+<h3>🫀 심장 이미지</h3>
+<img src="https://upload.wikimedia.org/wikipedia/commons/6/6f/Heart_anterior_exterior_view.png">
+<h3>📄 환자 기록</h3>
+<textarea id="text"></textarea>
+</div>
+
+<div class="right">
+<h3>📋 분석 결과</h3>
+<div id="result"></div>
+</div>
+
+<script>
+function analyze(){
+ let hr = parseInt(document.getElementById('hr').value)||0;
+ let spo2 = parseInt(document.getElementById('spo2').value)||0;
+ let pulse = parseInt(document.getElementById('pulse').value)||0;
+ let bp = document.getElementById('bp').value;
+
+ let res = [];
+
+ if(hr>100) res.push("⚠ 심박수 빠름");
+ if(hr<60 && hr>0) res.push("⚠ 심박수 낮음");
+
+ if(spo2<95 && spo2>0) res.push("⚠ 산소포화도 낮음");
+
+ if(pulse>100) res.push("⚠ 맥박 이상");
+
+ if(bp){
+   let parts = bp.split('/');
+   if(parts.length==2){
+     let sys=parseInt(parts[0]);
+     let dia=parseInt(parts[1]);
+     if(sys>140||dia>90) res.push("⚠ 혈압 높음");
+     if(sys<90||dia<60) res.push("⚠ 혈압 낮음");
+   }
+ }
+
+ if(res.length==0){
+   res.push("✅ 정상 범위");
+ }
+
+ document.getElementById('result').innerHTML = res.map(r=>"<p>"+r+"</p>").join("");
+}
+</script>
+
+</body>
+</html>
